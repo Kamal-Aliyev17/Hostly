@@ -1,0 +1,415 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --color-paper: #F6F5F0;
+  --color-pine: #1B5E4F;
+  --color-pine-hover: #14473B;
+  --color-pine-light: #E6F0ED;
+  --color-ochre: #C47B2B;
+  --color-ochre-light: #FAF1E4;
+  --color-ink: #1E2421;
+  --color-danger: #B42318;
+}
+
+/* ===== Base ===== */
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+body {
+  background: #F6F5F0;
+  color: #1E2421;
+  font-family: "Inter", sans-serif;
+}
+
+/* ===== Utility ===== */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ===== Animations (non-motion decorative pulse only) ===== */
+.pin-pulse {
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(27, 94, 79, .35); }
+  50%      { box-shadow: 0 0 0 7px rgba(27, 94, 79, 0); }
+}
+
+/* ===== Modal scrolling ===== */
+.modal-scroll {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+/* ===== Form tweaks ===== */
+input[type="date"] {
+  color-scheme: light;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid #1B5E4F;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   APPLE / iOS DARK MODE PALETTE
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+  background-color: #0A0B0D;
+  scrollbar-color: #2A2E37 #0A0B0D;
+}
+html.dark body {
+  background-color: #0A0B0D !important;
+  color: #F4F5F7 !important;
+}
+html.dark input[type="date"] {
+  color-scheme: dark;
+}
+html.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #0A0B0D;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #272B33;
+  border-radius: 999px;
+  border: 2px solid #0A0B0D;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3A404C;
+}
+
+/* Neutral Charcoal-Graphite Surfaces */
+html.dark .bg-paper { background-color: #101215 !important; }
+html.dark .bg-paper\/60 { background-color: rgba(16, 18, 21, .72) !important; }
+html.dark .bg-white { background-color: #141619 !important; }
+html.dark .bg-white\/95 { background-color: rgba(20, 22, 25, .94) !important; }
+html.dark .bg-white\/90 { background-color: rgba(20, 22, 25, .86) !important; }
+html.dark .bg-white\/85 { background-color: rgba(10, 11, 13, .80) !important; }
+html.dark .bg-white\/10 { background-color: rgba(255, 255, 255, .06) !important; }
+html.dark .bg-white\/5 { background-color: rgba(255, 255, 255, .03) !important; }
+html.dark .bg-stone-50 { background-color: #111317 !important; }
+html.dark .bg-stone-100 { background-color: #1B1E23 !important; }
+html.dark .bg-stone-200 { background-color: #23272F !important; }
+html.dark .bg-stone-300 { background-color: #323741 !important; }
+html.dark .bg-stone-400 { background-color: #717680 !important; }
+html.dark .bg-stone-700\/80,
+html.dark .bg-stone-700\/85 { background-color: rgba(36, 40, 48, .88) !important; }
+html.dark .bg-stone-800 { background-color: #242830 !important; }
+html.dark .bg-ink { background-color: #22262E !important; }
+html.dark .bg-ink\/95 { background-color: rgba(24, 27, 33, .95) !important; }
+html.dark .bg-black\/60 { background-color: rgba(0, 0, 0, .74) !important; }
+html.dark .bg-black\/50 { background-color: rgba(0, 0, 0, .66) !important; }
+
+/* Fresh iOS Emerald & Semantic Accents */
+html.dark .bg-pine { background-color: #059669 !important; }
+html.dark .bg-pine-light { background-color: rgba(16, 185, 129, .14) !important; }
+html.dark .bg-ochre-light { background-color: rgba(245, 158, 11, .12) !important; }
+html.dark .bg-ochre-light\/60 { background-color: rgba(245, 158, 11, .09) !important; }
+html.dark .bg-ochre\/10 { background-color: rgba(245, 158, 11, .12) !important; }
+html.dark .bg-danger { background-color: #DC2626 !important; }
+html.dark .bg-danger\/10 { background-color: rgba(248, 113, 113, .13) !important; }
+
+/* Neutral High-Contrast Typography */
+html.dark .text-ink { color: #F4F5F7 !important; }
+html.dark .text-stone-300 { color: #4B505A !important; }
+html.dark .text-stone-400 { color: #787E89 !important; }
+html.dark .text-stone-500 { color: #949AA5 !important; }
+html.dark .text-stone-600 { color: #AEB4BF !important; }
+html.dark .text-stone-700 { color: #D4D8DF !important; }
+html.dark .text-stone-800 { color: #E5E7EB !important; }
+html.dark .text-pine { color: #34D399 !important; }
+html.dark .text-ochre { color: #FBBF24 !important; }
+html.dark .text-danger { color: #F87171 !important; }
+html.dark .text-white\/85 { color: rgba(255, 255, 255, .88) !important; }
+
+/* Specular Hairline Glass Borders */
+html.dark .border-stone-100 { border-color: rgba(255, 255, 255, .06) !important; }
+html.dark .border-stone-200,
+html.dark .border-stone-200\/80 { border-color: rgba(255, 255, 255, .08) !important; }
+html.dark .border-stone-300 { border-color: rgba(255, 255, 255, .14) !important; }
+html.dark .border-pine\/20 { border-color: rgba(52, 211, 153, .22) !important; }
+html.dark .border-pine\/30 { border-color: rgba(52, 211, 153, .34) !important; }
+html.dark .border-ochre\/20 { border-color: rgba(251, 191, 36, .24) !important; }
+html.dark .border-danger\/20 { border-color: rgba(248, 113, 113, .28) !important; }
+html.dark .border-white\/10 { border-color: rgba(255, 255, 255, .08) !important; }
+
+/* Hovers */
+html.dark .hover\:bg-stone-50:hover { background-color: #191C21 !important; }
+html.dark .hover\:bg-stone-100:hover { background-color: #20242B !important; }
+html.dark .hover\:bg-stone-200:hover { background-color: #272C35 !important; }
+html.dark .hover\:bg-stone-800:hover { background-color: #2B303A !important; }
+html.dark .hover\:bg-pine:hover { background-color: #10B981 !important; }
+html.dark .hover\:bg-pine-hover:hover { background-color: #10B981 !important; }
+html.dark .hover\:bg-pine-light:hover { background-color: rgba(16, 185, 129, .18) !important; }
+html.dark .hover\:bg-ochre\/10:hover { background-color: rgba(251, 191, 36, .16) !important; }
+html.dark .hover\:bg-danger\/5:hover { background-color: rgba(248, 113, 113, .10) !important; }
+html.dark .hover\:bg-danger\/15:hover { background-color: rgba(248, 113, 113, .18) !important; }
+html.dark .hover\:bg-danger\/90:hover { background-color: rgba(220, 38, 38, .92) !important; }
+html.dark .hover\:border-stone-300:hover { border-color: rgba(255, 255, 255, .18) !important; }
+html.dark .hover\:border-pine\/40:hover { border-color: rgba(52, 211, 153, .40) !important; }
+html.dark .hover\:text-ink:hover { color: #FFFFFF !important; }
+
+/* Explicit Apple / iOS Dark Mode Component Surfaces */
+html.dark .ios-dark-header {
+  background-color: rgba(10, 11, 13, 0.80) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .ios-dark-search-row {
+  background-color: rgba(10, 11, 13, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .ios-dark-search-box {
+  background-color: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .ios-white-cta {
+  background-color: #FFFFFF !important;
+  color: #0A0B0D !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+}
+html.dark .ios-white-cta:hover {
+  background-color: #E4E4E7 !important;
+  color: #0A0B0D !important;
+}
+html.dark .ios-soft-tag {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: transparent !important;
+  color: #D4D8DF !important;
+}
+html.dark .ios-soft-tag-warm {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+  border-color: transparent !important;
+  color: #FBBF24 !important;
+}
+html.dark .ios-impact-card {
+  background-color: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #F4F5F7 !important;
+}
+html.dark .ios-impact-tile {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .ios-impact-cta-box {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(52, 211, 153, 0.22) !important;
+}
+html.dark .ios-impact-glow-top {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html.dark .ios-impact-glow-bottom {
+  background-color: rgba(52, 211, 153, 0.11) !important;
+}
+
+/* Inputs */
+html.dark input:not(.bg-transparent),
+html.dark select,
+html.dark textarea {
+  background-color: #0E1013 !important;
+  color: #F4F5F7 !important;
+  border-color: rgba(255, 255, 255, .10) !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder,
+html.dark .placeholder-stone-400::placeholder {
+  color: #6B7280 !important;
+}
+html.dark .accent-pine { accent-color: #10B981; }
+html.dark .focus-ring:focus-visible { outline-color: #34D399; }
+
+/* ============================================================
+   BAKU MAP STYLES (Light Editorial + Apple Maps Dark)
+   ============================================================ */
+:root {
+  --map-bg: #DCE8E2;
+  --map-accent: #1B5E4F;
+  --map-ochre: #C47B2B;
+  --map-pin-bg: rgba(255, 255, 255, .95);
+  --map-pin-border: #D7E2DB;
+  --map-pin-text: #1E2421;
+  --map-pin-shadow: 0 8px 20px rgba(16, 40, 32, .14), 0 1px 2px rgba(16, 40, 32, .08);
+}
+
+html.dark {
+  --map-bg: #13171C;
+  --map-accent: #34D399;
+  --map-ochre: #FBBF24;
+  --map-pin-bg: rgba(20, 22, 25, .92);
+  --map-pin-border: rgba(255, 255, 255, .14);
+  --map-pin-text: #F4F5F7;
+  --map-pin-shadow: 0 8px 24px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .4);
+}
+
+#map-shell {
+  perspective: 900px;
+  background: #DCE8E2;
+}
+html.dark #map-shell {
+  background: #13171C;
+}
+#map-viewport,
+#map-parallax {
+  background: #DCE8E2;
+}
+html.dark #map-viewport,
+html.dark #map-parallax {
+  background: #13171C;
+}
+#baku-map {
+  background: #E8EFEA;
+}
+html.dark #baku-map {
+  background: #13171C;
+}
+
+/* Light map colors */
+#baku-map rect:first-of-type { fill: #EFECE2; }
+#baku-map .m-land { fill: #EFECE2; }
+#baku-map .m-block { fill: #DFDBD0; }
+#baku-map .m-park { fill: #C5DEC2; stroke: #B0CEAC; }
+#baku-map .m-sea { fill: #9BCBD6; }
+#baku-map .m-shore { stroke: #EFECE2; }
+#baku-map .m-boulevard-edge { stroke: #FFFFFF; }
+#baku-map .m-ripple { stroke: #5E98A8; opacity: 0.5; }
+#baku-map .m-road-casing { stroke: #D5D0C3; }
+#baku-map .m-road { stroke: #FFFFFF; }
+#baku-map .m-old { fill: #ECE2CC; stroke: #C2B08C; }
+#baku-map .m-old-grid { stroke: #C2B08C; opacity: 0.55; }
+#baku-map .m-old-tower { fill: #B39E76; }
+#baku-map .m-accent { fill: #1B5E4F; }
+#baku-map .m-ochre { fill: #C47B2B; }
+#baku-map .m-ochre-text { fill: #9E5E18; }
+#baku-map .m-text { fill: #2E3F38; }
+#baku-map .m-text-soft { fill: #687A72; }
+#baku-map .m-sea-label { fill: #296573; opacity: 0.8; }
+#baku-map .m-compass-ring { stroke: #6E8077; }
+
+/* Apple Maps Dark colors */
+html.dark #baku-map rect:first-of-type { fill: #13171C; }
+html.dark #baku-map .m-land { fill: #13171C; }
+html.dark #baku-map .m-block { fill: #1C2229; opacity: 0.92; }
+html.dark #baku-map .m-park { fill: #14261E; stroke: #1D372B; }
+html.dark #baku-map .m-sea { fill: #0D2230; }
+html.dark #baku-map .m-shore { stroke: #13171C; }
+html.dark #baku-map .m-boulevard-edge { stroke: #2A323D; }
+html.dark #baku-map .m-ripple { stroke: #245270; opacity: 0.55; }
+html.dark #baku-map .m-road-casing { stroke: #181D24; }
+html.dark #baku-map .m-road { stroke: #2A323D; }
+html.dark #baku-map .m-old { fill: #23211C; stroke: #554C3C; }
+html.dark #baku-map .m-old-grid { stroke: #554C3C; opacity: 0.48; }
+html.dark #baku-map .m-old-tower { fill: #8F8066; }
+html.dark #baku-map .m-accent { fill: #10B981; }
+html.dark #baku-map .m-ochre { fill: #FBBF24; }
+html.dark #baku-map .m-ochre-text { fill: #FBBF24; }
+html.dark #baku-map .m-text { fill: #D4DCE6; }
+html.dark #baku-map .m-text-soft { fill: #7D8997; }
+html.dark #baku-map .m-sea-label { fill: #60A0C8; opacity: 0.88; }
+html.dark #baku-map .m-compass-ring { stroke: #60A0C8; }
+
+/* Map pins — outer anchor positions the pin, inner motion.button handles spring physics */
+.map-pin-anchor {
+  position: absolute;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(var(--pin-scale, 1));
+  z-index: 1;
+}
+.map-pin-anchor:hover,
+.map-pin-anchor.is-active {
+  z-index: 45;
+}
+
+.map-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 7px;
+  border-radius: 999px;
+  background: var(--map-pin-bg);
+  border: 1px solid var(--map-pin-border);
+  box-shadow: var(--map-pin-shadow);
+  color: var(--map-pin-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.map-pin-btn:hover,
+.map-pin-btn.is-active {
+  background: var(--map-accent);
+  border-color: var(--map-accent);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(16, 40, 32, .26);
+}
+
+html.dark .map-pin-btn:hover,
+html.dark .map-pin-btn.is-active {
+  background: #10B981;
+  border-color: #34D399;
+  color: #0A0B0D;
+  box-shadow: 0 12px 26px rgba(16, 185, 129, .28);
+}
+
+.map-pin__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--map-accent);
+  flex: none;
+  box-shadow: 0 0 0 3px rgba(27, 94, 79, .16);
+}
+
+html.dark .map-pin__dot {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, .22);
+}
+
+.map-pin-btn.is-off .map-pin__dot {
+  background: #717680;
+  box-shadow: none;
+}
+.map-pin-btn.is-off {
+  opacity: .85;
+}
+
+.map-pin-btn:hover .map-pin__dot,
+.map-pin-btn.is-active .map-pin__dot {
+  background: #fff;
+  box-shadow: none;
+}
+html.dark .map-pin-btn:hover .map-pin__dot,
+html.dark .map-pin-btn.is-active .map-pin__dot {
+  background: #0A0B0D;
+}
+
+.map-pin-btn.pin-pulse {
+  animation: none !important;
+}
+.map-pin-btn.pin-pulse .map-pin__dot {
+  animation: dotPulse 2.2s infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(27, 94, 79, .35); }
+  50%      { box-shadow: 0 0 0 6px rgba(27, 94, 79, 0); }
+}
+
+html.dark .map-pin-btn.pin-pulse .map-pin__dot {
+  animation-name: dotPulseDark;
+}
+
+@keyframes dotPulseDark {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .42); }
+  50%      { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+}

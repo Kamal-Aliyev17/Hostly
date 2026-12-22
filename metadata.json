@@ -1,0 +1,6 @@
+{
+  "name": "WayHost — Azerbaijan",
+  "description": "Stay with verified local hosts in Baku, Azerbaijan — interactive Baku map, walks, trips, and traveler toolkit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

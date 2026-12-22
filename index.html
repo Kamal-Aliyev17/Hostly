@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hostly — Stay with Verified Locals in Azerbaijan</title>
+    <meta name="description" content="Stay with verified local hosts in Baku, Azerbaijan — interactive Baku map, walks, trips, and traveler toolkit." />
+    <meta property="og:title" content="Hostly — Stay with Verified Locals in Azerbaijan" />
+    <meta property="og:description" content="Stay with verified local hosts in Baku, Azerbaijan — interactive Baku map, walks, trips, and traveler toolkit." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        if (localStorage.getItem('wayhost-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

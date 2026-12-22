@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WayHost — Stay with Verified Locals in Azerbaijan</title>
+
+  <!-- Tailwind CDN + config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Inter"', 'sans-serif'], serif: ['"Lora"', 'serif'] },
+          colors: {
+            paper: '#F6F5F0',
+            pine: { DEFAULT: '#1B5E4F', hover: '#14473B', light: '#E6F0ED' },
+            ochre: { DEFAULT: '#C47B2B', light: '#FAF1E4' },
+            ink: '#1E2421',
+            danger: '#B42318'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  <style id="baku-map-override">
+  /* Перебиваем чёрную заливку карты на уровне SVG и контейнера */
+  #map-shell,
+  #map-shell.map-canvas,
+  #map-viewport,
+  #map-parallax {
+    background: #DCE8E2 !important;
+  }
+  html.dark #map-shell,
+  html.dark #map-shell.map-canvas,
+  html.dark #map-viewport,
+  html.dark #map-parallax {
+    background: #0F1915 !important;
+  }
+  #baku-map {
+    background: #E8EFEA;
+  }
+  html.dark #baku-map {
+    background: #101A16;
+  }
+  /* Принудительные цвета для всех элементов карты (светлая тема) */
+  #baku-map rect:first-of-type { fill: #EFECE2 !important; }
+  #baku-map .m-land { fill: #EFECE2 !important; }
+  #baku-map .m-block { fill: #DFDBD0 !important; }
+  #baku-map .m-park { fill: #C5DEC2 !important; stroke: #B0CEAC !important; }
+  #baku-map .m-sea { fill: #9BCBD6 !important; }
+  #baku-map .m-shore { stroke: #EFECE2 !important; }
+  #baku-map .m-boulevard-edge { stroke: #FFFFFF !important; }
+  #baku-map .m-ripple { stroke: #5E98A8 !important; opacity: 0.5 !important; }
+  #baku-map .m-road-casing { stroke: #D5D0C3 !important; }
+  #baku-map .m-road { stroke: #FFFFFF !important; }
+  #baku-map .m-old { fill: #ECE2CC !important; stroke: #C2B08C !important; }
+  #baku-map .m-old-grid { stroke: #C2B08C !important; opacity: 0.55 !important; }
+  #baku-map .m-old-tower { fill: #B39E76 !important; }
+  #baku-map .m-accent { fill: #1B5E4F !important; }
+  #baku-map .m-ochre { fill: #C47B2B !important; }
+  #baku-map .m-ochre-text { fill: #9E5E18 !important; }
+  #baku-map .m-text { fill: #2E3F38 !important; }
+  #baku-map .m-text-soft { fill: #687A72 !important; }
+  #baku-map .m-sea-label { fill: #296573 !important; opacity: 0.8 !important; }
+  #baku-map .m-compass-ring { stroke: #6E8077 !important; }
+
+  /* Тёмная тема */
+  html.dark #baku-map rect:first-of-type { fill: #15211C !important; }
+  html.dark #baku-map .m-land { fill: #15211C !important; }
+  html.dark #baku-map .m-block { fill: #203029 !important; }
+  html.dark #baku-map .m-park { fill: #19382C !important; stroke: #234B3C !important; }
+  html.dark #baku-map .m-sea { fill: #153842 !important; }
+  html.dark #baku-map .m-shore { stroke: #15211C !important; }
+  html.dark #baku-map .m-boulevard-edge { stroke: #2B4037 !important; }
+  html.dark #baku-map .m-ripple { stroke: #317182 !important; opacity: 0.55 !important; }
+  html.dark #baku-map .m-road-casing { stroke: #1D2C26 !important; }
+  html.dark #baku-map .m-road { stroke: #31473E !important; }
+  html.dark #baku-map .m-old { fill: #2E291E !important; stroke: #695C40 !important; }
+  html.dark #baku-map .m-old-grid { stroke: #695C40 !important; opacity: 0.5 !important; }
+  html.dark #baku-map .m-old-tower { fill: #A69269 !important; }
+  html.dark #baku-map .m-accent { fill: #6FCFB2 !important; }
+  html.dark #baku-map .m-ochre { fill: #E0A45C !important; }
+  html.dark #baku-map .m-ochre-text { fill: #E0A45C !important; }
+  html.dark #baku-map .m-text { fill: #D2E2DA !important; }
+  html.dark #baku-map .m-text-soft { fill: #84998F !important; }
+  html.dark #baku-map .m-sea-label { fill: #76B4C2 !important; opacity: 0.85 !important; }
+  html.dark #baku-map .m-compass-ring { stroke: #84998F !important; }
+</style>
+</head>
+<body class="antialiased">
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-ink text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 border border-white/10 max-w-sm">
+      <span class="w-5 h-5 rounded-full bg-pine flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+      <span id="toast-msg" class="text-sm font-medium leading-snug">Done</span>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING SAFETY / SOS ================= -->
+  <button onclick="openModal('safety-modal')"
+          class="fixed bottom-6 left-6 z-[60] flex items-center gap-2 bg-white border border-stone-200 shadow-lg hover:shadow-xl rounded-full pl-2 pr-4 py-2 text-xs font-bold text-ink transition focus-ring"
+          aria-label="Safety and emergency information">
+    <span class="w-7 h-7 rounded-full bg-danger/10 text-danger flex items-center justify-center text-sm">✚</span>
+    <span class="hidden sm:inline" data-i18n="safety.float">Safety & SOS</span>
+  </button>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('hosts')">
+        <div class="w-9 h-9 rounded-lg bg-pine flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <span class="font-serif font-bold text-lg tracking-tight text-ink block">WayHost</span>
+          <span class="text-[10px] uppercase tracking-widest text-stone-400 font-semibold block -mt-0.5">Azerbaijan</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center bg-paper border border-stone-200 rounded-lg px-3 py-1.5 w-full max-w-md">
+        <svg class="w-4 h-4 text-stone-400 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="City, district, or perk (e.g. Wi-Fi, çay, balcony)…"
+               data-i18n-placeholder="search.placeholder"
+               oninput="debouncedRender()"
+               class="bg-transparent text-sm w-full focus:outline-none text-ink placeholder-stone-400">
+        <span class="text-stone-300 mx-2">|</span>
+        <span id="header-dates" class="text-xs font-medium text-stone-500 whitespace-nowrap mr-2">Dec 24–27</span>
+        <button onclick="renderHosts()" data-i18n="header.search" class="bg-pine hover:bg-pine-hover text-white px-3 py-1 rounded-md text-xs font-semibold transition shrink-0">Search</button>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1">
+        <button onclick="switchView('hosts')"  id="nav-hosts"  data-i18n="nav.hosts"  class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-pine-light text-pine transition">Local Stays</button>
+        <button onclick="switchView('events')" id="nav-events" data-i18n="nav.events" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-stone-500 hover:text-ink hover:bg-stone-100 transition">Walks & Events</button>
+        <button onclick="switchView('trips')"  id="nav-trips"  data-i18n="nav.trips"  class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-stone-500 hover:text-ink hover:bg-stone-100 transition">Trip Board</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('toolkit-modal')"
+                class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-ochre-light text-ochre border border-ochre/20 hover:bg-ochre/10 transition">
+          <span>🧭</span> <span data-i18n="header.toolkit">Azerbaijan toolkit</span>
+        </button>
+        <button onclick="toggleHostingStatus()" id="host-status-btn"
+                class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pine-light text-pine border border-pine/20 transition">
+          <span class="w-2 h-2 rounded-full bg-pine"></span><span>My home is open</span>
+        </button>
+        <button onclick="toggleTheme()" id="theme-btn" title="Toggle dark / light theme" aria-label="Toggle dark / light theme"
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button onclick="toggleLanguage()" id="lang-btn" title="Switch language / Dil dəyişdir" aria-label="Switch language"
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200 hover:bg-stone-200 transition">
+          <span>🌐</span><span id="lang-label">EN</span>
+        </button>
+        <button onclick="showToast('Inbox: No new requests right now')"
+                class="p-2 text-stone-500 hover:bg-stone-100 rounded-lg transition" title="Messages & requests" aria-label="Inbox">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:hidden flex justify-around border-t border-stone-200 bg-white py-2 px-2">
+      <button onclick="switchView('hosts')"  id="mob-hosts"  data-i18n="mob.hosts"  class="mob-btn text-xs font-bold text-pine px-3 py-1 rounded-md bg-pine-light">Stays</button>
+      <button onclick="switchView('events')" id="mob-events" data-i18n="mob.events" class="mob-btn text-xs font-medium text-stone-500 px-3 py-1 rounded-md">Walks</button>
+      <button onclick="switchView('trips')"  id="mob-trips"  data-i18n="mob.trips"  class="mob-btn text-xs font-medium text-stone-500 px-3 py-1 rounded-md">Trips</button>
+      <button onclick="openModal('toolkit-modal')" data-i18n="mob.toolkit" class="mob-btn text-xs font-medium text-ochre px-3 py-1 rounded-md">Toolkit</button>
+    </div>
+  </header>
+
+  <!-- ================= VIEW: HOSTS ================= -->
+  <main id="view-hosts" class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <div class="mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-ochre" data-i18n="hero.kicker">Azerbaijan • Verified hospitality</p>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink mt-0.5">
+            <span data-i18n="hero.title">Where to stay in Baku</span>
+            <span id="hosts-count" class="text-base font-sans font-normal text-stone-400">(6 homes)</span>
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-stone-500">
+          <span class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-pine animate-pulse"></span>
+            <span id="live-activity">3 hosts active now</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="bg-white border border-stone-200 rounded-xl px-3 py-2.5">
+          <p class="text-[10px] uppercase tracking-wider text-stone-400 font-bold" data-i18n="stat.verified">Verified hosts</p>
+          <p class="font-serif font-bold text-lg text-ink">
+            <span data-i18n="stat.verifiedCount">6 of 6</span>
+            <span class="text-[10px] font-sans font-medium text-pine" data-i18n="stat.idChecked">ID checked</span>
+          </p>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl px-3 py-2.5">
+          <p class="text-[10px] uppercase tracking-wider text-stone-400 font-bold" data-i18n="stat.response">Avg. response</p>
+          <p class="font-serif font-bold text-lg text-ink">~1.4 hrs</p>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl px-3 py-2.5">
+          <p class="text-[10px] uppercase tracking-wider text-stone-400 font-bold" data-i18n="stat.savings">Traveler savings</p>
+          <p class="font-serif font-bold text-lg text-ink" id="savings-counter">$0</p>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl px-3 py-2.5">
+          <p class="text-[10px] uppercase tracking-wider text-stone-400 font-bold" data-i18n="stat.safety">Safety rating</p>
+          <p class="font-serif font-bold text-lg text-ink">4.9 <span class="text-[10px] font-sans font-medium text-stone-400">/ 5</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="toggleFilter('accepting')"    id="filter-accepting"    data-i18n="filters.accepting"    class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">● Accepting these dates</button>
+        <button onclick="toggleFilter('verified')"     id="filter-verified"     data-i18n="filters.verified"     class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">🛡️ ID verified</button>
+        <button onclick="toggleFilter('privateRoom')"  id="filter-privateRoom"  data-i18n="filters.privateRoom"  class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">🚪 Private room</button>
+        <button onclick="toggleFilter('womenHosted')"  id="filter-womenHosted"  data-i18n="filters.womenHosted"  class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">👩 Women-hosted</button>
+        <button onclick="toggleFilter('noPets')"       id="filter-noPets"       data-i18n="filters.noPets"       class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">No pets</button>
+        <button onclick="toggleFilter('teaOnly')"      id="filter-teaOnly"      data-i18n="filters.teaOnly"      class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:border-stone-300 whitespace-nowrap transition">🍵 Tea-only welcome</button>
+        <button onclick="resetFilters()" data-i18n="filters.reset" class="px-3 py-1.5 text-xs font-medium text-stone-400 hover:text-ink whitespace-nowrap ml-auto">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="hosts-list" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+
+      <div class="hidden lg:block lg:col-span-5 sticky top-24">
+        <div id="map-shell" class="relative w-full h-[620px] rounded-2xl overflow-hidden border border-stone-200 shadow-sm map-canvas select-none">
+          <div id="map-viewport" class="absolute inset-0 transition-transform duration-300 ease-out origin-center">
+            <div id="map-parallax" class="absolute inset-0 will-change-transform transition-transform duration-200 ease-out">
+
+              <!-- ===== Baku map (clean, single SVG) ===== -->
+              <svg id="baku-map" class="absolute inset-0 w-full h-full" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0B2018" flood-opacity="0.16"/>
+                  </filter>
+                </defs>
+
+                <!-- Land -->
+                <rect class="m-land" width="400" height="500"/>
+
+                <!-- City blocks -->
+                <g class="m-block" opacity="0.5">
+                  <rect x="20" y="22" width="50" height="36" rx="4"/>
+                  <rect x="80" y="20" width="54" height="38" rx="4"/>
+                  <rect x="144" y="24" width="48" height="36" rx="4"/>
+                  <rect x="202" y="20" width="52" height="38" rx="4"/>
+                  <rect x="264" y="24" width="46" height="36" rx="4"/>
+                  <rect x="20" y="76" width="46" height="40" rx="4"/>
+                  <rect x="76" y="74" width="52" height="42" rx="4"/>
+                  <rect x="138" y="78" width="48" height="38" rx="4"/>
+                  <rect x="196" y="74" width="50" height="40" rx="4"/>
+                  <rect x="256" y="78" width="44" height="38" rx="4"/>
+                  <rect x="20" y="132" width="46" height="40" rx="4"/>
+                  <rect x="76" y="130" width="50" height="42" rx="4"/>
+                  <rect x="136" y="134" width="46" height="38" rx="4"/>
+                  <rect x="192" y="130" width="48" height="40" rx="4"/>
+                  <rect x="250" y="134" width="42" height="38" rx="4"/>
+                  <rect x="20" y="188" width="44" height="40" rx="4"/>
+                  <rect x="74" y="186" width="48" height="42" rx="4"/>
+                  <rect x="132" y="190" width="44" height="38" rx="4"/>
+                  <rect x="186" y="186" width="46" height="40" rx="4"/>
+                  <rect x="20" y="244" width="44" height="40" rx="4"/>
+                  <rect x="74" y="242" width="46" height="42" rx="4"/>
+                  <rect x="130" y="246" width="42" height="38" rx="4"/>
+                  <rect x="182" y="242" width="44" height="40" rx="4"/>
+                  <rect x="20" y="300" width="42" height="40" rx="4"/>
+                  <rect x="72" y="298" width="44" height="42" rx="4"/>
+                  <rect x="126" y="302" width="40" height="36" rx="4"/>
+                  <rect x="20" y="356" width="40" height="38" rx="4"/>
+                  <rect x="70" y="354" width="42" height="40" rx="4"/>
+                  <rect x="122" y="358" width="38" height="36" rx="4"/>
+                  <rect x="20" y="410" width="40" height="38" rx="4"/>
+                  <rect x="70" y="408" width="42" height="40" rx="4"/>
+                  <rect x="20" y="462" width="40" height="34" rx="4"/>
+                  <rect x="70" y="460" width="42" height="36" rx="4"/>
+                </g>
+
+                <!-- Parks -->
+                <path class="m-park" d="M 150,148 C 182,128 222,134 236,164 C 246,190 230,210 200,212 C 168,214 145,190 150,148 Z" opacity="0.72"/>
+                <path class="m-park" d="M 86,372 C 112,352 148,360 158,388 C 166,412 148,438 118,440 C 88,442 72,410 86,372 Z" opacity="0.82"/>
+
+                <!-- Caspian Sea / Baku Bay (east & south-east) -->
+                <path class="m-sea" d="M 400,0 C 380,50 360,100 340,160 C 320,220 300,290 285,360 C 275,420 275,470 285,500 L 400,500 Z"/>
+                <path class="m-shore" d="M 400,0 C 380,50 360,100 340,160 C 320,220 300,290 285,360 C 275,420 275,470 285,500" fill="none" stroke-width="10" opacity="0.45"/>
+                <path class="m-boulevard-edge" d="M 400,0 C 380,50 360,100 340,160 C 320,220 300,290 285,360 C 275,420 275,470 285,500" fill="none" stroke-width="3.5" opacity="0.9"/>
+
+                <!-- Ripples -->
+                <g class="m-ripple" fill="none" stroke-width="1.2" stroke-linecap="round">
+                  <path d="M 318,436 q 9,-4 18,0 t 18,0"/>
+                  <path d="M 344,384 q 9,-4 18,0 t 18,0"/>
+                  <path d="M 322,332 q 8,-4 16,0 t 16,0"/>
+                  <path d="M 356,282 q 8,-4 16,0 t 16,0"/>
+                  <path d="M 362,222 q 7,-3 14,0 t 14,0"/>
+                  <path d="M 330,168 q 7,-3 14,0 t 14,0"/>
+                </g>
+
+                <!-- Boulevard green strip along the bay -->
+                <path class="m-park" d="M 400,0 C 380,50 360,100 340,160 C 320,220 300,290 285,360 C 275,420 275,470 285,500 L 268,500 C 258,470 258,420 268,360 C 282,290 302,220 322,160 C 342,100 362,50 382,0 Z" opacity="0.85"/>
+
+                <!-- Road casings -->
+                <g class="m-road-casing" fill="none" stroke-linecap="round">
+                  <path d="M 388,76 C 328,158 278,258 258,344 C 248,405 252,455 268,500" stroke-width="9"/>
+                  <path d="M 30,480 C 110,420 180,378 250,360" stroke-width="8"/>
+                  <path d="M 90,500 C 90,420 100,340 120,275 C 135,220 160,170 195,130" stroke-width="8"/>
+                  <path d="M 40,300 C 100,290 160,285 230,280" stroke-width="7"/>
+                  <path d="M 200,120 C 205,180 210,240 210,300" stroke-width="7"/>
+                </g>
+
+                <!-- Roads -->
+                <g class="m-road" fill="none" stroke-linecap="round">
+                  <path d="M 388,76 C 328,158 278,258 258,344 C 248,405 252,455 268,500" stroke-width="5.5"/>
+                  <path d="M 30,480 C 110,420 180,378 250,360" stroke-width="5"/>
+                  <path d="M 90,500 C 90,420 100,340 120,275 C 135,220 160,170 195,130" stroke-width="5"/>
+                  <path d="M 40,300 C 100,290 160,285 230,280" stroke-width="4"/>
+                  <path d="M 200,120 C 205,180 210,240 210,300" stroke-width="4"/>
+                  <path d="M 300,150 C 300,220 290,280 275,330" stroke-width="3"/>
+                  <path d="M 60,160 C 130,168 200,160 268,180" stroke-width="2.6"/>
+                  <path d="M 140,60 C 150,140 160,220 175,300" stroke-width="2.4"/>
+                </g>
+
+                <!-- Old City (Icherisheher) -->
+                <g filter="url(#softShadow)">
+                  <path class="m-old" d="M 155,352 L 212,344 L 220,408 L 168,416 Z" stroke-width="2.4" stroke-linejoin="round"/>
+                </g>
+                <path class="m-old-grid" d="M 162,362 L 206,356 M 164,376 L 210,370 M 166,390 L 214,384 M 178,350 L 184,412 M 194,347 L 200,409" stroke-width="1"/>
+                <g class="m-old-tower">
+                  <circle cx="155" cy="352" r="2.4"/><circle cx="212" cy="344" r="2.4"/>
+                  <circle cx="220" cy="408" r="2.4"/><circle cx="168" cy="416" r="2.4"/>
+                </g>
+
+                <!-- Flame Towers (hill SW of Old City) -->
+                <g transform="translate(112,396)" filter="url(#softShadow)" class="m-ochre">
+                  <path d="M0,22 L5,-4 L10,22 Z" opacity="0.95"/>
+                  <path d="M11,22 L16,-10 L21,22 Z" opacity="0.82"/>
+                  <path d="M22,22 L27,0 L32,22 Z" opacity="0.95"/>
+                </g>
+
+                <!-- Metro stations -->
+                <g font-family="Inter, sans-serif">
+                  <g transform="translate(170,330)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">İçərişəhər</text>
+                  </g>
+                  <g transform="translate(250,355)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">Sahil</text>
+                  </g>
+                  <g transform="translate(232,282)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">28 May</text>
+                  </g>
+                  <g transform="translate(240,190)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">Gənclik</text>
+                  </g>
+                  <g transform="translate(270,130)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">Nərimanov</text>
+                  </g>
+                  <g transform="translate(112,290)">
+                    <circle class="m-accent" r="6"/>
+                    <text y="2.4" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">M</text>
+                    <text class="m-text" x="10" y="2.6" font-size="7.5" font-weight="700">Yasamal</text>
+                  </g>
+                </g>
+
+                <!-- Labels -->
+                <text class="m-text" x="188" y="384" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="0.5" opacity="0.88">İÇƏRİŞƏHƏR</text>
+                <text class="m-text" x="210" y="472" text-anchor="middle" font-size="7.5" font-weight="700" opacity="0.9">Dənizkənarı Bulvar</text>
+                <text class="m-ochre-text" x="128" y="434" text-anchor="middle" font-size="7.2" font-weight="700">Alov Qüllələri</text>
+                <text class="m-sea-label" x="345" y="300" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1.4" font-family="Inter, sans-serif" transform="rotate(-55 345 300)">XƏZƏR DƏNİZİ</text>
+
+                <!-- Compass -->
+                <g transform="translate(52,52)" opacity="0.9">
+                  <circle class="m-compass-ring" r="15" fill="none" stroke-width="1"/>
+                  <path class="m-accent" d="M0,-9 L3.2,3 L0,1.2 L-3.2,3 Z"/>
+                  <text class="m-text" y="24" text-anchor="middle" font-size="7" font-weight="800">N</text>
+                </g>
+
+                <!-- Scale -->
+                <g transform="translate(26,478)" opacity="0.85">
+                  <path class="m-compass-ring" d="M0,0 H52 M0,-4 V4 M26,-3 V3 M52,-4 V4" stroke-width="1.2"/>
+                  <text class="m-text-soft" x="26" y="-7" text-anchor="middle" font-size="6.5" font-weight="700">2 km</text>
+                </g>
+              </svg>
+
+              <!-- ✅ Pin lines & pins are now INSIDE #map-parallax so they move with the map -->
+              <svg id="map-pin-lines" class="absolute inset-0 w-full h-full pointer-events-none transition-transform duration-200 ease-out" viewBox="0 0 400 500" preserveAspectRatio="none"></svg>
+              <div id="map-pins" class="absolute inset-0 will-change-transform transition-transform duration-200 ease-out"></div>
+
+            </div>
+          </div>
+
+          <div class="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur px-3 py-1.5 rounded-lg shadow-sm border border-stone-200 text-xs font-semibold text-ink" data-i18n="map.title">
+            Available homes • Baku
+          </div>
+
+          <div class="absolute top-3.5 right-3.5 flex flex-col gap-1.5">
+            <button onclick="zoomMap(1.18)" class="w-8 h-8 rounded-lg bg-white/95 backdrop-blur border border-stone-200 shadow-sm text-ink hover:bg-stone-100 transition text-lg leading-none font-bold" aria-label="Zoom in">+</button>
+            <button onclick="zoomMap(0.85)" class="w-8 h-8 rounded-lg bg-white/95 backdrop-blur border border-stone-200 shadow-sm text-ink hover:bg-stone-100 transition text-lg leading-none font-bold" aria-label="Zoom out">−</button>
+            <button onclick="resetMapView()" class="w-8 h-8 rounded-lg bg-white/95 backdrop-blur border border-stone-200 shadow-sm text-ink hover:bg-stone-100 transition text-xs font-bold" aria-label="Reset map view">⤢</button>
+          </div>
+
+          <div class="absolute bottom-3.5 left-3.5 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg border border-stone-200 text-[10px] text-stone-500" data-i18n="map.hint">
+            Tap a pin to open the host
+          </div>
+
+          <div class="absolute bottom-3.5 right-3.5 bg-white/90 backdrop-blur px-3 py-2 rounded-lg border border-stone-200 text-[10px] text-stone-600 flex flex-col gap-1">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pine"></span> Mövcud / Available</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-stone-400"></span> Məşğul / Occupied</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= AUTHENTIC AZERBAIJANI HERITAGE + OFFICIAL SAFETY ================= -->
+    <section class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Left: Azerbaijani hospitality heritage -->
+      <div class="bg-white border border-stone-200 rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-ochre/10"></div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-ochre" data-i18n="heritage.kicker">Silk Road • National heritage</span>
+        <h2 class="font-serif text-xl font-bold text-ink mt-1" data-i18n="heritage.title">
+          A modern caravanserai — Azerbaijani hospitality, verified for the world
+        </h2>
+        <p class="text-sm text-stone-600 mt-1.5" data-i18n="heritage.desc">
+          For centuries, Baku and Sheki caravanserais hosted travelers on the Silk Road. WayHost brings that tradition into the digital age:
+          local families open their homes, share çay, and help guests discover the real Azerbaijan.
+        </p>
+
+        <div class="mt-4 bg-ochre-light border border-ochre/20 rounded-xl p-4">
+          <p class="font-serif font-bold text-ochre text-sm" data-i18n="heritage.quote">“Qonaq — Tanrı qonağıdır”</p>
+          <p class="text-xs text-stone-600 mt-0.5" data-i18n="heritage.quoteSub">A guest is God’s guest — the foundation of Azerbaijani hospitality for generations.</p>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-pine mb-1" data-i18n="heritage.card1.title">State-aligned trust</p>
+            <p class="text-xs text-stone-700" data-i18n-html="heritage.card1.text">Verification follows the safety guidelines of the <strong>State Tourism Agency of the Republic of Azerbaijan</strong> (Azərbaycan Respublikasının Dövlət Turizm Agentliyi).</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-pine mb-1" data-i18n="heritage.card2.title">MIA & 112 link</p>
+            <p class="text-xs text-stone-700" data-i18n-html="heritage.card2.text">Direct line to <strong>112</strong> Unified Emergency Service and <strong>102</strong> Ministry of Internal Affairs (Tourism Police).</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-pine mb-1" data-i18n="heritage.card3.title">Silk Road routes</p>
+            <p class="text-xs text-stone-700" data-i18n="heritage.card3.text">Baku → Sheki → Gabala → Ganja, plus cross-border routes to Tbilisi and Istanbul.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-pine mb-1" data-i18n="heritage.card4.title">Open to all passports</p>
+            <p class="text-xs text-stone-700" data-i18n="heritage.card4.text">Multilingual hosts (EN/AZ/RU/TR), ASAN e-Visa guidance, BakuKart, and local çayxana tips.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Community impact -->
+      <div class="bg-pine text-white rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/5"></div>
+        <div class="absolute -right-4 -bottom-10 w-56 h-56 rounded-full bg-white/5"></div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-white/60" data-i18n="impact.kicker">Community impact</span>
+        <h2 class="font-serif text-xl font-bold mt-1" data-i18n="impact.title">Hospitality, measured</h2>
+        <div class="grid grid-cols-2 gap-3 mt-4 relative">
+          <div class="bg-white/10 rounded-xl p-3.5"><p class="font-serif font-bold text-2xl" id="impact-saved">$0</p><p class="text-[11px] text-white/70 mt-0.5" data-i18n="impact.saved">Saved by travelers vs. hotels</p></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><p class="font-serif font-bold text-2xl" id="impact-meals">0</p><p class="text-[11px] text-white/70 mt-0.5" data-i18n="impact.meals">Home-cooked meals shared</p></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><p class="font-serif font-bold text-2xl" id="impact-tea">0</p><p class="text-[11px] text-white/70 mt-0.5" data-i18n="impact.tea">Glasses of çay poured</p></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><p class="font-serif font-bold text-2xl" id="impact-co2">0</p><p class="text-[11px] text-white/70 mt-0.5" data-i18n="impact.co2">kg CO₂ avoided</p></div>
+        </div>
+        <p class="text-[11px] text-white/50 mt-4 relative" data-i18n="impact.note">
+          Estimates based on 79 hosted nights, 3 guests per host, and an average Baku hotel rate of 95 AZN/night.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW: EVENTS ================= -->
+  <section id="view-events" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-7 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-pine" data-i18n="events.kicker">Shared routes & meetups</span>
+        <h2 class="font-serif text-2xl font-bold text-ink mt-1" data-i18n="events.title">City walks, day trips & language breakfasts</h2>
+        <p class="text-sm text-stone-500 mt-1" data-i18n="events.subtitle">Small open groups (3–8 people). Split costs, meet locals, and never explore alone.</p>
+      </div>
+      <button onclick="showToast('New walk form opened — pick a meeting point and a metro station')"
+              data-i18n="events.button"
+              class="bg-pine hover:bg-pine-hover text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition shrink-0">
+        + Suggest a walk
+      </button>
+    </div>
+    <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- ================= VIEW: TRIPS ================= -->
+  <section id="view-trips" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-ochre" data-i18n="trips.kicker">Traveler feed</span>
+        <h2 class="font-serif text-2xl font-bold text-ink mt-0.5" data-i18n="trips.title">Who is arriving in Baku soon</h2>
+        <p class="text-sm text-stone-500 mt-1" data-i18n="trips.subtitle">Hosts can invite travelers, or just send practical route advice.</p>
+      </div>
+      <button onclick="showToast('Trip posted — verified hosts in Baku can now see your dates')"
+              data-i18n="trips.button"
+              class="bg-ink hover:bg-stone-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition shrink-0">
+        + Post a trip
+      </button>
+    </div>
+    <div id="trips-list" class="space-y-4"></div>
+  </section>
+
+  <!-- ================= MODAL: SAFETY / SOS ================= -->
+  <div id="safety-modal" class="fixed inset-0 z-[80] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 relative border border-stone-200 fade-in max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('safety-modal')" class="absolute top-4 right-4 text-stone-400 hover:text-ink text-lg" aria-label="Close">✕</button>
+      <span class="text-xs font-bold uppercase tracking-wider text-danger" data-i18n="safety.kicker">Safety & SOS • Azerbaijan</span>
+      <h3 class="font-serif text-xl font-bold text-ink mt-1" data-i18n="safety.title">If something goes wrong in Azerbaijan</h3>
+
+      <div class="mt-4 grid grid-cols-3 gap-2">
+        <a href="tel:112" class="bg-danger/10 border border-danger/20 rounded-xl p-3 text-center hover:bg-danger/15 transition">
+          <p class="text-2xl font-serif font-bold text-danger">112</p><p class="text-[11px] text-stone-600 font-semibold" data-i18n="safety.em112">Unified Emergency</p>
+        </a>
+        <a href="tel:102" class="bg-danger/10 border border-danger/20 rounded-xl p-3 text-center hover:bg-danger/15 transition">
+          <p class="text-2xl font-serif font-bold text-danger">102</p><p class="text-[11px] text-stone-600 font-semibold" data-i18n="safety.em102">Police / Tourism</p>
+        </a>
+        <a href="tel:103" class="bg-danger/10 border border-danger/20 rounded-xl p-3 text-center hover:bg-danger/15 transition">
+          <p class="text-2xl font-serif font-bold text-danger">103</p><p class="text-[11px] text-stone-600 font-semibold" data-i18n="safety.em103">Ambulance</p>
+        </a>
+      </div>
+
+      <div class="mt-3 bg-paper border border-stone-200 rounded-xl p-3.5 text-xs">
+        <p class="font-bold text-ink" data-i18n="safety.linesTitle">Official Azerbaijani lines</p>
+        <p class="text-stone-600 mt-1" data-i18n-html="safety.mia"><strong>Ministry of Internal Affairs (Tourism Police):</strong> 102</p>
+        <p class="text-stone-600" data-i18n-html="safety.sta"><strong>State Tourism Agency hotline:</strong> *7770 (local) · +994 12 310-77-70</p>
+        <p class="text-stone-500 mt-1" data-i18n="safety.intl">International travelers: also register with your home country's travel advisory / consulate alert system.</p>
+      </div>
+
+      <div class="mt-3 bg-ochre-light border border-ochre/20 rounded-xl p-3.5 text-xs text-ink">
+        <p class="font-bold text-ochre mb-1" data-i18n="safety.protocolTitle">WayHost check-in protocol</p>
+        <p data-i18n="safety.protocolText">Share your host's address and phone number with a friend before you arrive. After check-in, tap "I've arrived safely" and we'll notify your emergency contact.</p>
+      </div>
+
+      <button onclick="sendArrivedSafely()"
+              class="mt-4 w-full bg-pine hover:bg-pine-hover text-white font-semibold py-2.5 rounded-xl text-sm transition"
+              data-i18n="safety.arrivedBtn">Send "I've arrived safely"</button>
+
+      <button onclick="toggleReportForm()"
+              class="mt-2 w-full border border-stone-300 bg-white hover:bg-stone-50 text-ink font-semibold py-2.5 rounded-xl text-sm transition"
+              data-i18n="safety.reportBtn">Report a problem</button>
+
+      <!-- Interactive report form -->
+      <div id="report-form-wrap" class="hidden mt-3 pt-3 border-t border-stone-200 space-y-3 fade-in">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="safety.reportWhat">What happened?</label>
+          <select id="report-category" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-pine">
+            <option value="Host safety concern" data-i18n="safety.reportCat1">Host safety concern</option>
+            <option value="Address or identity mismatch" data-i18n="safety.reportCat2">Address or identity mismatch</option>
+            <option value="Harassment or inappropriate behavior" data-i18n="safety.reportCat3">Harassment or inappropriate behavior</option>
+            <option value="Fraud or payment request" data-i18n="safety.reportCat4">Fraud or payment request</option>
+            <option value="Other" data-i18n="safety.reportCat5">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="safety.reportDescLabel">Describe the issue</label>
+          <textarea id="report-text" rows="3" placeholder="Host name, address, date, what happened…" data-i18n-placeholder="safety.reportDescPlaceholder" class="w-full border border-stone-200 rounded-lg p-2.5 text-xs focus:outline-none focus:border-pine"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1" data-i18n="safety.reportContactLabel">Your contact (optional)</label>
+          <input id="report-contact" type="text" placeholder="Email / phone / WhatsApp" data-i18n-placeholder="safety.reportContactPlaceholder" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-pine">
+        </div>
+        <button onclick="submitSafetyReport()"
+                class="w-full bg-danger hover:bg-danger/90 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+                data-i18n="safety.reportSubmit">Submit report to 24/7 Safety Desk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AZERBAIJAN TOOLKIT ================= -->
+  <div id="toolkit-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl relative border border-stone-200 my-auto fade-in">
+      <button onclick="closeModal('toolkit-modal')" class="absolute top-4 right-4 z-10 text-stone-400 hover:text-ink text-lg" aria-label="Close">✕</button>
+      <div class="p-6 pb-3 border-b border-stone-100">
+        <span class="text-xs font-bold uppercase tracking-wider text-ochre" data-i18n="toolkit.kicker">Azerbaijan toolkit</span>
+        <h3 class="font-serif text-xl font-bold text-ink mt-1" data-i18n="toolkit.title">What every international traveler needs to know before Baku</h3>
+      </div>
+      <div class="p-6 pt-4 modal-scroll space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">e-Visa</p>
+            <p class="text-sm text-ink font-semibold">ASAN Visa · $20 + $9 service</p>
+            <p class="text-xs text-stone-600 mt-1">Apply at evisa.gov.az. Standard: 3 working days. Urgent: 3 hours. Stay: up to 30 days. Print a copy.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Airport → city</p>
+            <p class="text-sm text-ink font-semibold">H1 express bus · 1.30 AZN</p>
+            <p class="text-xs text-stone-600 mt-1">Runs 24/7 to 28 May metro. Official taxis only from marked stands — agree the fare first.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Getting around</p>
+            <p class="text-sm text-ink font-semibold">BakuKart · 0.40 AZN/ride</p>
+            <p class="text-xs text-stone-600 mt-1">Buy the card at any metro station. Use Bolt or Yango — Uber does not operate in Baku.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Money</p>
+            <p class="text-sm text-ink font-semibold">1 USD ≈ 1.70 AZN</p>
+            <p class="text-xs text-stone-600 mt-1">Azerbaijan is still a cash society. Carry manat. m10 wallet and MilliÖn terminals are common for locals.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">SIM & internet</p>
+            <p class="text-sm text-ink font-semibold">Azercell · Bakcell · Nar</p>
+            <p class="text-xs text-stone-600 mt-1">Buy at the airport or city offices. 4G is solid. Café Wi-Fi can be hit-or-miss — get a data package.</p>
+          </div>
+          <div class="bg-paper border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Plugs</p>
+            <p class="text-sm text-ink font-semibold">European round pins (Type C/F)</p>
+            <p class="text-xs text-stone-600 mt-1">220V. Bring a universal adapter for your home country.</p>
+          </div>
+        </div>
+
+        <div class="bg-ochre-light border border-ochre/20 rounded-xl p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-ochre mb-1.5">Cultural etiquette that matters</p>
+          <ul class="text-sm text-ink space-y-1.5">
+            <li>🍵 <strong>Accept the çay.</strong> Tea in an armudu glass is how hospitality opens. Refusing can read as distance; accepting a second glass reads as warmth.</li>
+            <li>👟 <strong>Shoes off</strong> at the door in almost every home.</li>
+            <li>🎁 <strong>Bring something small</strong> from your hometown — coffee, chocolate, a postcard. It's not required, but it lands.</li>
+            <li>🕰️ <strong>Don't rush the meal.</strong> Dinner is the event, not the prelude.</li>
+            <li>🤝 <strong>Handshakes</strong> are standard; avoid cheek-kissing until you know someone.</li>
+          </ul>
+        </div>
+
+        <div class="bg-paper border border-stone-200 rounded-xl p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Five phrases that go a long way</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+            <div><span class="font-semibold text-ink">Salam</span> <span class="text-stone-500">— Hello</span></div>
+            <div><span class="font-semibold text-ink">Sağ ol</span> <span class="text-stone-500">— Thank you</span></div>
+            <div><span class="font-semibold text-ink">Çay, lütfən</span> <span class="text-stone-500">— Tea, please</span></div>
+            <div><span class="font-semibold text-ink">Nə qədər?</span> <span class="text-stone-500">— How much?</span></div>
+            <div><span class="font-semibold text-ink">Tualet haradadır?</span> <span class="text-stone-500">— Where is the toilet?</span></div>
+            <div><span class="font-semibold text-ink">Xoş gəlmisiniz</span> <span class="text-stone-500">— Welcome</span></div>
+          </div>
+        </div>
+
+        <div class="bg-pine-light border border-pine/20 rounded-xl p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-pine mb-1.5">Districts, in one line each</p>
+          <p class="text-sm text-ink">
+            <strong>Icherisheher</strong> — UNESCO Old City. Walkable, atmospheric, tourist prices.
+            <strong>Boulevard</strong> — seafront, best for evening walks.
+            <strong>Yasamal / Ganjlik / Narimanov</strong> — 40–60% cheaper, 2–4 metro stops from the center, where locals actually live.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: HOST ONBOARDING ================= -->
+  <div id="host-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 relative border border-stone-200 fade-in">
+      <button onclick="closeModal('host-modal')" class="absolute top-4 right-4 text-stone-400 hover:text-ink text-lg" aria-label="Close">✕</button>
+      <span class="text-xs font-bold uppercase tracking-wider text-pine" data-i18n="host.kicker">Become a host</span>
+      <h3 class="font-serif text-xl font-bold text-ink mt-1" data-i18n="host.title">Four steps, about 10 minutes</h3>
+      <div class="mt-4 space-y-2.5">
+        <div class="flex items-start gap-3 bg-paper border border-stone-200 rounded-xl p-3.5">
+          <span class="w-6 h-6 rounded-full bg-pine text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <p class="text-sm font-semibold text-ink" data-i18n="host.step1.title">Government ID + video selfie</p>
+            <p class="text-xs text-stone-500" data-i18n="host.step1.desc">Automated match against your ID photo. Never shown publicly.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-paper border border-stone-200 rounded-xl p-3.5">
+          <span class="w-6 h-6 rounded-full bg-pine text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <p class="text-sm font-semibold text-ink" data-i18n="host.step2.title">In-person address check</p>
+            <p class="text-xs text-stone-500" data-i18n="host.step2.desc">A local WayHost verifier visits your home or meets you at the metro.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-paper border border-stone-200 rounded-xl p-3.5">
+          <span class="w-6 h-6 rounded-full bg-pine text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <p class="text-sm font-semibold text-ink" data-i18n="host.step3.title">Write your house rules + local tips</p>
+            <p class="text-xs text-stone-500" data-i18n="host.step3.desc">Your favorite çayxana, the metro line to use, whether you host tea-only.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-paper border border-stone-200 rounded-xl p-3.5">
+          <span class="w-6 h-6 rounded-full bg-pine text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <p class="text-sm font-semibold text-ink" data-i18n="host.step4.title">Publish when you're ready</p>
+            <p class="text-xs text-stone-500" data-i18n="host.step4.desc">Toggle “My home is open” on and off whenever you travel.</p>
+          </div>
+        </div>
+      </div>
+      <button onclick="startHostVerification()"
+              class="mt-4 w-full bg-pine hover:bg-pine-hover text-white font-semibold py-2.5 rounded-xl text-sm transition"
+              data-i18n="host.startBtn">Start verification</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROFILE ================= -->
+  <div id="profile-modal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden my-auto relative border border-stone-200 fade-in">
+      <button onclick="closeModal('profile-modal')" class="absolute top-3.5 right-3.5 z-20 w-8 h-8 bg-white/95 hover:bg-stone-100 rounded-full flex items-center justify-center text-stone-600 shadow border border-stone-200" aria-label="Close">✕</button>
+      <div id="profile-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: REQUEST ================= -->
+  <div id="request-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 relative border border-stone-200 my-auto fade-in">
+      <button onclick="closeModal('request-modal')" class="absolute top-5 right-5 text-stone-400 hover:text-ink text-lg" aria-label="Close">✕</button>
+
+      <div class="flex items-center gap-2 mb-4">
+        <div id="step-dot-1" class="w-6 h-6 rounded-full bg-pine text-white text-[10px] font-bold flex items-center justify-center">1</div>
+        <div id="step-line-1" class="h-0.5 flex-1 bg-stone-200"></div>
+        <div id="step-dot-2" class="w-6 h-6 rounded-full bg-stone-200 text-stone-500 text-[10px] font-bold flex items-center justify-center">2</div>
+        <div id="step-line-2" class="h-0.5 flex-1 bg-stone-200"></div>
+        <div id="step-dot-3" class="w-6 h-6 rounded-full bg-stone-200 text-stone-500 text-[10px] font-bold flex items-center justify-center">3</div>
+      </div>
+
+      <span class="text-xs font-bold uppercase tracking-wider text-pine">Hospitality request</span>
+      <h3 class="font-serif text-xl font-bold text-ink mt-1" id="req-place-title"></h3>
+      <p class="text-xs text-stone-500 mt-0.5">Host: <strong id="req-host-name" class="text-ink"></strong></p>
+
+      <form onsubmit="submitStayRequest(event)" class="mt-4">
+        <div id="req-step-1" class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block text-xs font-semibold text-stone-600 mb-1">Check-in</label><input type="date" value="2026-12-24" required class="w-full border border-stone-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-pine"></div>
+            <div><label class="block text-xs font-semibold text-stone-600 mb-1">Check-out</label><input type="date" value="2026-12-27" required class="w-full border border-stone-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-pine"></div>
+            <div><label class="block text-xs font-semibold text-stone-600 mb-1">Guests</label><select class="w-full border border-stone-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-pine bg-white"><option>1 guest</option><option>2 guests</option></select></div>
+          </div>
+          <button type="button" onclick="setRequestStep(2)" class="w-full bg-pine hover:bg-pine-hover text-white font-semibold py-3 rounded-xl transition">Continue</button>
+        </div>
+
+        <div id="req-step-2" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Personal message to host</label>
+            <textarea id="req-message" rows="3" placeholder="Salam! I'm arriving by train from Tbilisi and would love to hear your favorite çayxana…" class="w-full border border-stone-200 rounded-lg p-3 text-sm focus:outline-none focus:border-pine"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">What can you share? <span class="font-normal text-stone-400">(optional, but hosts notice)</span></label>
+            <input type="text" placeholder="e.g. coffee from home, help with English practice, a postcard" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pine">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="setRequestStep(1)" class="flex-1 border border-stone-300 bg-white hover:bg-stone-50 text-ink font-semibold py-3 rounded-xl text-sm transition">Back</button>
+            <button type="button" onclick="setRequestStep(3)" class="flex-1 bg-pine hover:bg-pine-hover text-white font-semibold py-3 rounded-xl text-sm transition">Continue</button>
+          </div>
+        </div>
+
+        <div id="req-step-3" class="hidden space-y-4">
+          <div class="bg-ochre-light border border-ochre/20 rounded-xl p-3.5 text-xs text-ink">
+            <p class="font-bold text-ochre mb-1.5">Before you send — the short etiquette check</p>
+            <label class="flex items-start gap-2 mb-2"><input type="checkbox" required class="mt-0.5 accent-pine"><span>I'll take my shoes off at the door and accept the çay.</span></label>
+            <label class="flex items-start gap-2 mb-2"><input type="checkbox" required class="mt-0.5 accent-pine"><span>I'll share my host's address with a friend before I arrive.</span></label>
+            <label class="flex items-start gap-2"><input type="checkbox" required class="mt-0.5 accent-pine"><span>I understand this is a cultural exchange, not a hotel.</span></label>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Emergency contact (name + phone)</label>
+            <input type="text" required placeholder="e.g. Maria, +1 202 555 0142" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pine">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="setRequestStep(2)" class="flex-1 border border-stone-300 bg-white hover:bg-stone-50 text-ink font-semibold py-3 rounded-xl text-sm transition">Back</button>
+            <button type="submit" class="flex-1 bg-pine hover:bg-pine-hover text-white font-semibold py-3 rounded-xl text-sm transition">Send request</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-stone-200 bg-white mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p><strong class="text-ink">WayHost</strong> · <span data-i18n="footer.tagline">Silk Road hospitality, verified for the world · Baku, Azerbaijan</span></p>
+      <div class="flex items-center gap-4">
+        <button onclick="openModal('host-modal')"    data-i18n="footer.host"    class="hover:text-ink font-semibold">Become a host</button>
+        <button onclick="openModal('toolkit-modal')" data-i18n="footer.toolkit" class="hover:text-ink font-semibold">Traveler toolkit</button>
+        <button onclick="openModal('safety-modal')"  data-i18n="footer.safety"  class="hover:text-ink font-semibold text-danger">Safety</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>
